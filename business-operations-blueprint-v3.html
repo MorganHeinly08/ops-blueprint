@@ -1,0 +1,3269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small Business Operations Blueprint v3.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e4;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #aaa;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4fc3f7, #2196f3);
+            color: #1a1a2e;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tab.active {
+            background: #4fc3f7;
+            color: #1a1a2e;
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .nav-tab.highlight {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: #fff;
+        }
+
+        .nav-tab.highlight.active {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+        }
+
+        /* Section Styling */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-header h2 {
+            color: #4fc3f7;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: #aaa;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Interactive Flow Visualization */
+        .flow-viz-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .flow-viz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .flow-viz-header h3 {
+            color: #4fc3f7;
+        }
+
+        .flow-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .flow-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .flow-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .flow-btn.active {
+            background: #4fc3f7;
+            color: #1a1a2e;
+        }
+
+        .flow-canvas {
+            position: relative;
+            min-height: 500px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .flow-node {
+            position: absolute;
+            padding: 15px 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+            z-index: 10;
+        }
+
+        .flow-node:hover {
+            transform: scale(1.05);
+            z-index: 20;
+        }
+
+        .flow-node.active {
+            box-shadow: 0 0 30px rgba(79, 195, 247, 0.6);
+        }
+
+        .flow-node.highlighted {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 187, 106, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(102, 187, 106, 0.8); }
+        }
+
+        .flow-node span {
+            display: block;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .flow-node strong {
+            font-size: 0.85rem;
+        }
+
+        .flow-node small {
+            display: block;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.7);
+            margin-top: 3px;
+        }
+
+        /* Node colors */
+        .node-marketing { background: linear-gradient(135deg, #ff7043, #f4511e); }
+        .node-sales { background: linear-gradient(135deg, #66bb6a, #43a047); }
+        .node-operations { background: linear-gradient(135deg, #ab47bc, #8e24aa); }
+        .node-finance { background: linear-gradient(135deg, #ffca28, #f9a825); color: #1a1a2e; }
+        .node-hr { background: linear-gradient(135deg, #26c6da, #00acc1); }
+        .node-customer { background: linear-gradient(135deg, #ec407a, #d81b60); }
+        .node-it { background: linear-gradient(135deg, #5c6bc0, #3949ab); }
+        .node-treasury { background: linear-gradient(135deg, #78909c, #546e7a); }
+        .node-customer-entity { background: linear-gradient(135deg, #42a5f5, #1e88e5); }
+
+        /* SVG Arrows */
+        .flow-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .flow-arrow {
+            stroke: rgba(79, 195, 247, 0.4);
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+        }
+
+        .flow-arrow.active {
+            stroke: #66bb6a;
+            stroke-width: 3;
+            animation: flowPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes flowPulse {
+            0%, 100% { stroke-opacity: 0.4; }
+            50% { stroke-opacity: 1; }
+        }
+
+        .flow-arrow.money {
+            stroke: #ffca28;
+        }
+
+        .flow-arrow.data {
+            stroke: #4fc3f7;
+        }
+
+        /* Flow Legend */
+        .flow-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .legend-line {
+            width: 30px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .legend-money { background: #ffca28; }
+        .legend-data { background: #4fc3f7; }
+        .legend-service { background: #ab47bc; }
+
+        /* Simulation Panel */
+        .simulation-panel {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .simulation-panel h4 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+        }
+
+        .sim-scenarios {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sim-btn {
+            padding: 10px 20px;
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            border-radius: 8px;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .sim-btn:hover {
+            border-color: #4fc3f7;
+            background: rgba(79, 195, 247, 0.1);
+        }
+
+        .sim-btn.running {
+            border-color: #66bb6a;
+            background: rgba(102, 187, 106, 0.2);
+        }
+
+        .sim-description {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(79, 195, 247, 0.1);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .sim-description.show {
+            display: block;
+        }
+
+        /* Pillar Framework */
+        .pillars-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .pillar {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .pillar-header {
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .pillar-header span {
+            font-size: 2rem;
+        }
+
+        .pillar-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .pillar-header small {
+            display: block;
+            color: #aaa;
+            font-weight: normal;
+            font-size: 0.85rem;
+        }
+
+        /* Pillar Colors */
+        .pillar-p2p .pillar-header { background: linear-gradient(135deg, rgba(239, 83, 80, 0.3), rgba(239, 83, 80, 0.1)); border-left: 4px solid #ef5350; }
+        .pillar-o2c .pillar-header { background: linear-gradient(135deg, rgba(102, 187, 106, 0.3), rgba(102, 187, 106, 0.1)); border-left: 4px solid #66bb6a; }
+        .pillar-r2r .pillar-header { background: linear-gradient(135deg, rgba(255, 202, 40, 0.3), rgba(255, 202, 40, 0.1)); border-left: 4px solid #ffca28; }
+        .pillar-treasury .pillar-header { background: linear-gradient(135deg, rgba(120, 144, 156, 0.3), rgba(120, 144, 156, 0.1)); border-left: 4px solid #78909c; }
+        
+        .pillar-l2o .pillar-header { background: linear-gradient(135deg, rgba(66, 165, 245, 0.3), rgba(66, 165, 245, 0.1)); border-left: 4px solid #42a5f5; }
+        .pillar-o2q .pillar-header { background: linear-gradient(135deg, rgba(171, 71, 188, 0.3), rgba(171, 71, 188, 0.1)); border-left: 4px solid #ab47bc; }
+        .pillar-q2c .pillar-header { background: linear-gradient(135deg, rgba(102, 187, 106, 0.3), rgba(102, 187, 106, 0.1)); border-left: 4px solid #66bb6a; }
+        .pillar-estimate .pillar-header { background: linear-gradient(135deg, rgba(255, 183, 77, 0.3), rgba(255, 183, 77, 0.1)); border-left: 4px solid #ffb74d; }
+
+        .pillar-attract .pillar-header { background: linear-gradient(135deg, rgba(255, 112, 67, 0.3), rgba(255, 112, 67, 0.1)); border-left: 4px solid #ff7043; }
+        .pillar-engage .pillar-header { background: linear-gradient(135deg, rgba(255, 202, 40, 0.3), rgba(255, 202, 40, 0.1)); border-left: 4px solid #ffca28; }
+        .pillar-convert .pillar-header { background: linear-gradient(135deg, rgba(102, 187, 106, 0.3), rgba(102, 187, 106, 0.1)); border-left: 4px solid #66bb6a; }
+        .pillar-delight .pillar-header { background: linear-gradient(135deg, rgba(236, 64, 122, 0.3), rgba(236, 64, 122, 0.1)); border-left: 4px solid #ec407a; }
+
+        .pillar-plan .pillar-header { background: linear-gradient(135deg, rgba(66, 165, 245, 0.3), rgba(66, 165, 245, 0.1)); border-left: 4px solid #42a5f5; }
+        .pillar-execute .pillar-header { background: linear-gradient(135deg, rgba(171, 71, 188, 0.3), rgba(171, 71, 188, 0.1)); border-left: 4px solid #ab47bc; }
+        .pillar-deliver .pillar-header { background: linear-gradient(135deg, rgba(102, 187, 106, 0.3), rgba(102, 187, 106, 0.1)); border-left: 4px solid #66bb6a; }
+        .pillar-inventory .pillar-header { background: linear-gradient(135deg, rgba(255, 183, 77, 0.3), rgba(255, 183, 77, 0.1)); border-left: 4px solid #ffb74d; }
+
+        .pillar-acquire .pillar-header { background: linear-gradient(135deg, rgba(66, 165, 245, 0.3), rgba(66, 165, 245, 0.1)); border-left: 4px solid #42a5f5; }
+        .pillar-develop .pillar-header { background: linear-gradient(135deg, rgba(255, 202, 40, 0.3), rgba(255, 202, 40, 0.1)); border-left: 4px solid #ffca28; }
+        .pillar-retain .pillar-header { background: linear-gradient(135deg, rgba(102, 187, 106, 0.3), rgba(102, 187, 106, 0.1)); border-left: 4px solid #66bb6a; }
+
+        .pillar-respond .pillar-header { background: linear-gradient(135deg, rgba(239, 83, 80, 0.3), rgba(239, 83, 80, 0.1)); border-left: 4px solid #ef5350; }
+        .pillar-resolve .pillar-header { background: linear-gradient(135deg, rgba(255, 202, 40, 0.3), rgba(255, 202, 40, 0.1)); border-left: 4px solid #ffca28; }
+        .pillar-retain-cs .pillar-header { background: linear-gradient(135deg, rgba(102, 187, 106, 0.3), rgba(102, 187, 106, 0.1)); border-left: 4px solid #66bb6a; }
+
+        .pillar-body {
+            padding: 20px 25px;
+        }
+
+        /* Subprocess Steps */
+        .subprocess-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .subprocess-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .subprocess-step::before {
+            content: '';
+            position: absolute;
+            left: 28px;
+            top: 45px;
+            bottom: -12px;
+            width: 2px;
+            background: rgba(79, 195, 247, 0.3);
+        }
+
+        .subprocess-step:last-child::before {
+            display: none;
+        }
+
+        .step-number {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            background: rgba(79, 195, 247, 0.2);
+            border: 2px solid #4fc3f7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #4fc3f7;
+        }
+
+        .step-content h4 {
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .step-content p {
+            color: #aaa;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .step-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .tool-tag {
+            background: rgba(79, 195, 247, 0.15);
+            color: #4fc3f7;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        .automation-tag {
+            background: rgba(102, 187, 106, 0.15);
+            color: #66bb6a;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        .ds-tag {
+            background: rgba(171, 71, 188, 0.15);
+            color: #ce93d8;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        /* Key Metrics Box */
+        .metrics-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .metrics-box h5 {
+            color: #4fc3f7;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .metrics-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .metric-item {
+            background: rgba(255,255,255,0.05);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+
+        /* Data Science Playbook Styles */
+        .ds-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .ds-section h3 {
+            color: #ce93d8;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .ds-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(171, 71, 188, 0.2);
+        }
+
+        .ds-card-header {
+            background: linear-gradient(135deg, rgba(171, 71, 188, 0.3), rgba(171, 71, 188, 0.1));
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(171, 71, 188, 0.2);
+        }
+
+        .ds-card-header h4 {
+            color: #ce93d8;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .ds-card-header .use-case {
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        .ds-card-body {
+            padding: 20px;
+        }
+
+        .ds-detail {
+            margin-bottom: 15px;
+        }
+
+        .ds-detail:last-child {
+            margin-bottom: 0;
+        }
+
+        .ds-detail-label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .ds-detail-value {
+            font-size: 0.9rem;
+            color: #ddd;
+        }
+
+        .ds-algorithm {
+            background: rgba(171, 71, 188, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #ce93d8;
+        }
+
+        .ds-impact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(102, 187, 106, 0.1);
+            border-radius: 8px;
+            color: #81c784;
+            font-size: 0.85rem;
+        }
+
+        .ds-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .ds-tool {
+            background: rgba(79, 195, 247, 0.15);
+            color: #4fc3f7;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        /* Overview Grid */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .dept-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .dept-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(79, 195, 247, 0.5);
+        }
+
+        .dept-card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .dept-card-header span {
+            font-size: 2.5rem;
+        }
+
+        .dept-card-header h3 {
+            color: #4fc3f7;
+        }
+
+        .dept-card-header small {
+            display: block;
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        .dept-pillars {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pillar-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .pillar-badge.red { background: rgba(239, 83, 80, 0.2); color: #ef5350; }
+        .pillar-badge.green { background: rgba(102, 187, 106, 0.2); color: #66bb6a; }
+        .pillar-badge.yellow { background: rgba(255, 202, 40, 0.2); color: #ffca28; }
+        .pillar-badge.blue { background: rgba(66, 165, 245, 0.2); color: #42a5f5; }
+        .pillar-badge.purple { background: rgba(171, 71, 188, 0.2); color: #ab47bc; }
+        .pillar-badge.orange { background: rgba(255, 112, 67, 0.2); color: #ff7043; }
+        .pillar-badge.pink { background: rgba(236, 64, 122, 0.2); color: #ec407a; }
+        .pillar-badge.gray { background: rgba(120, 144, 156, 0.2); color: #90a4ae; }
+
+        /* Automation Summary */
+        .automation-summary {
+            background: linear-gradient(135deg, rgba(79, 195, 247, 0.1), rgba(33, 150, 243, 0.05));
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .automation-summary h3 {
+            color: #4fc3f7;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .automation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .auto-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .auto-card h4 {
+            color: #66bb6a;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .auto-card p {
+            color: #aaa;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .auto-card .impact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .impact-high { color: #66bb6a; }
+        .impact-medium { color: #ffca28; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-tabs {
+                gap: 5px;
+            }
+
+            .nav-tab {
+                padding: 10px 15px;
+                font-size: 0.8rem;
+            }
+
+            .pillars-container {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-canvas {
+                min-height: 400px;
+            }
+
+            .flow-node {
+                padding: 10px 15px;
+                min-width: 80px;
+            }
+
+            .flow-node span {
+                font-size: 1.2rem;
+            }
+
+            .flow-node strong {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Section specific styling */
+        .new-badge {
+            background: #66bb6a;
+            color: #1a1a2e;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        /* Collapsible sections */
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .collapsible-header:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .collapsible-header h4 {
+            color: #4fc3f7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .collapsible-content {
+            display: none;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .collapsible-content.show {
+            display: block;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-icon.rotated {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Small Business Operations Blueprint <span class="version-badge">v3.0</span></h1>
+            <p>Complete process frameworks, data flows, automation opportunities, and data science playbooks for every business function</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('overview')">🏢 Overview & Flow</button>
+            <button class="nav-tab" onclick="showSection('finance')">💵 Finance</button>
+            <button class="nav-tab" onclick="showSection('sales')">💰 Sales</button>
+            <button class="nav-tab" onclick="showSection('marketing')">📣 Marketing</button>
+            <button class="nav-tab" onclick="showSection('operations')">⚙️ Operations</button>
+            <button class="nav-tab" onclick="showSection('hr')">👥 HR</button>
+            <button class="nav-tab" onclick="showSection('customer')">🎧 Customer Service</button>
+            <button class="nav-tab highlight" onclick="showSection('datascience')">🧠 Data Science Playbooks</button>
+        </nav>
+
+        <!-- ==================== OVERVIEW SECTION ==================== -->
+        <div id="overview" class="section active">
+            <div class="section-header">
+                <h2>🏢 Interactive Business Flow</h2>
+                <p>See how departments connect, money flows, and data moves. Click a scenario below to visualize a complete business process.</p>
+            </div>
+
+            <!-- Interactive Flow Visualization -->
+            <div class="flow-viz-container">
+                <div class="flow-viz-header">
+                    <h3>🔄 Business Process Visualization</h3>
+                    <div class="flow-controls">
+                        <button class="flow-btn active" onclick="setFlowView('all')">All Connections</button>
+                        <button class="flow-btn" onclick="setFlowView('money')">Money Flow</button>
+                        <button class="flow-btn" onclick="setFlowView('data')">Data Flow</button>
+                    </div>
+                </div>
+
+                <div class="flow-canvas" id="flowCanvas">
+                    <svg class="flow-svg" id="flowSvg">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#4fc3f7" />
+                            </marker>
+                            <marker id="arrowhead-money" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#ffca28" />
+                            </marker>
+                            <marker id="arrowhead-active" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#66bb6a" />
+                            </marker>
+                        </defs>
+                        <!-- Arrows will be drawn dynamically -->
+                    </svg>
+
+                    <!-- Flow Nodes -->
+                    <div class="flow-node node-customer-entity" id="node-customer" style="top: 20px; left: 50%; transform: translateX(-50%);">
+                        <span>👤</span>
+                        <strong>Customer</strong>
+                        <small>External</small>
+                    </div>
+
+                    <div class="flow-node node-marketing" id="node-marketing" style="top: 120px; left: 80px;" onclick="showSection('marketing')">
+                        <span>📣</span>
+                        <strong>Marketing</strong>
+                        <small>Attract → Delight</small>
+                    </div>
+
+                    <div class="flow-node node-sales" id="node-sales" style="top: 120px; left: 280px;" onclick="showSection('sales')">
+                        <span>💰</span>
+                        <strong>Sales</strong>
+                        <small>L2O → Q2C</small>
+                    </div>
+
+                    <div class="flow-node node-operations" id="node-operations" style="top: 120px; right: 280px;" onclick="showSection('operations')">
+                        <span>⚙️</span>
+                        <strong>Operations</strong>
+                        <small>Plan → Deliver</small>
+                    </div>
+
+                    <div class="flow-node node-customer" id="node-cs" style="top: 120px; right: 80px;" onclick="showSection('customer')">
+                        <span>🎧</span>
+                        <strong>Service</strong>
+                        <small>Support</small>
+                    </div>
+
+                    <div class="flow-node node-finance" id="node-finance-o2c" style="top: 280px; left: 180px;" onclick="showSection('finance')">
+                        <span>📈</span>
+                        <strong>Order-to-Cash</strong>
+                        <small>Money In</small>
+                    </div>
+
+                    <div class="flow-node node-finance" id="node-finance-p2p" style="top: 280px; right: 180px;" onclick="showSection('finance')">
+                        <span>📉</span>
+                        <strong>Purchase-to-Pay</strong>
+                        <small>Money Out</small>
+                    </div>
+
+                    <div class="flow-node node-treasury" id="node-treasury" style="top: 280px; left: 50%; transform: translateX(-50%);" onclick="showSection('finance')">
+                        <span>🏦</span>
+                        <strong>Treasury</strong>
+                        <small>Cash Management</small>
+                    </div>
+
+                    <div class="flow-node node-hr" id="node-hr" style="top: 400px; left: 120px;" onclick="showSection('hr')">
+                        <span>👥</span>
+                        <strong>HR</strong>
+                        <small>People</small>
+                    </div>
+
+                    <div class="flow-node node-finance" id="node-finance-r2r" style="top: 400px; left: 50%; transform: translateX(-50%);" onclick="showSection('finance')">
+                        <span>📊</span>
+                        <strong>Record-to-Report</strong>
+                        <small>Reporting</small>
+                    </div>
+
+                    <div class="flow-node node-it" id="node-it" style="top: 400px; right: 120px;">
+                        <span>💻</span>
+                        <strong>IT</strong>
+                        <small>Systems</small>
+                    </div>
+                </div>
+
+                <div class="flow-legend">
+                    <div class="legend-item">
+                        <div class="legend-line legend-money"></div>
+                        <span>Money Flow</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line legend-data"></div>
+                        <span>Data/Info Flow</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line legend-service" style="background: #ab47bc;"></div>
+                        <span>Service Delivery</span>
+                    </div>
+                </div>
+
+                <!-- Simulation Panel -->
+                <div class="simulation-panel">
+                    <h4>🎬 Simulate a Business Scenario</h4>
+                    <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 15px;">Click a scenario to see how data and money flow through your business:</p>
+                    <div class="sim-scenarios">
+                        <button class="sim-btn" onclick="runSimulation('lead-to-cash')">
+                            🎯 Lead → Sale → Cash
+                        </button>
+                        <button class="sim-btn" onclick="runSimulation('order-fulfillment')">
+                            📦 Order → Delivery → Payment
+                        </button>
+                        <button class="sim-btn" onclick="runSimulation('expense-cycle')">
+                            💸 Purchase → Pay → Record
+                        </button>
+                        <button class="sim-btn" onclick="runSimulation('support-ticket')">
+                            🎧 Ticket → Resolution → Feedback
+                        </button>
+                        <button class="sim-btn" onclick="runSimulation('new-hire')">
+                            👤 Hire → Onboard → Payroll
+                        </button>
+                    </div>
+                    <div class="sim-description" id="simDescription"></div>
+                </div>
+            </div>
+
+            <!-- Department Overview Cards -->
+            <h3 style="color: #4fc3f7; margin-bottom: 20px; text-align: center;">📁 Department Process Pillars</h3>
+            <div class="overview-grid">
+                <div class="dept-card" onclick="showSection('finance')">
+                    <div class="dept-card-header">
+                        <span>💵</span>
+                        <div>
+                            <h3>Finance & Accounting</h3>
+                            <small>Managing money in, out, and reported</small>
+                        </div>
+                    </div>
+                    <div class="dept-pillars">
+                        <span class="pillar-badge red">Purchase-to-Pay</span>
+                        <span class="pillar-badge green">Order-to-Cash</span>
+                        <span class="pillar-badge yellow">Record-to-Report</span>
+                        <span class="pillar-badge gray">Treasury <span class="new-badge">NEW</span></span>
+                    </div>
+                </div>
+
+                <div class="dept-card" onclick="showSection('sales')">
+                    <div class="dept-card-header">
+                        <span>💰</span>
+                        <div>
+                            <h3>Sales</h3>
+                            <small>Converting interest into revenue</small>
+                        </div>
+                    </div>
+                    <div class="dept-pillars">
+                        <span class="pillar-badge blue">Lead-to-Opportunity</span>
+                        <span class="pillar-badge purple">Opportunity-to-Quote</span>
+                        <span class="pillar-badge green">Quote-to-Cash</span>
+                        <span class="pillar-badge orange">Estimation <span class="new-badge">NEW</span></span>
+                    </div>
+                </div>
+
+                <div class="dept-card" onclick="showSection('operations')">
+                    <div class="dept-card-header">
+                        <span>⚙️</span>
+                        <div>
+                            <h3>Operations</h3>
+                            <small>Delivering products and services</small>
+                        </div>
+                    </div>
+                    <div class="dept-pillars">
+                        <span class="pillar-badge blue">Plan-to-Schedule</span>
+                        <span class="pillar-badge purple">Execute-to-Complete</span>
+                        <span class="pillar-badge green">Deliver-to-Satisfy</span>
+                        <span class="pillar-badge orange">Inventory <span class="new-badge">NEW</span></span>
+                    </div>
+                </div>
+
+                <div class="dept-card" onclick="showSection('marketing')">
+                    <div class="dept-card-header">
+                        <span>📣</span>
+                        <div>
+                            <h3>Marketing</h3>
+                            <small>Attracting and nurturing prospects</small>
+                        </div>
+                    </div>
+                    <div class="dept-pillars">
+                        <span class="pillar-badge orange">Attract</span>
+                        <span class="pillar-badge yellow">Engage</span>
+                        <span class="pillar-badge green">Convert</span>
+                        <span class="pillar-badge pink">Delight</span>
+                    </div>
+                </div>
+
+                <div class="dept-card" onclick="showSection('hr')">
+                    <div class="dept-card-header">
+                        <span>👥</span>
+                        <div>
+                            <h3>Human Resources</h3>
+                            <small>Managing the team lifecycle</small>
+                        </div>
+                    </div>
+                    <div class="dept-pillars">
+                        <span class="pillar-badge blue">Recruit-to-Hire</span>
+                        <span class="pillar-badge yellow">Develop-to-Perform</span>
+                        <span class="pillar-badge green">Retain-to-Retire</span>
+                    </div>
+                </div>
+
+                <div class="dept-card" onclick="showSection('customer')">
+                    <div class="dept-card-header">
+                        <span>🎧</span>
+                        <div>
+                            <h3>Customer Service</h3>
+                            <small>Supporting customers post-sale</small>
+                        </div>
+                    </div>
+                    <div class="dept-pillars">
+                        <span class="pillar-badge red">Inquiry-to-Response</span>
+                        <span class="pillar-badge yellow">Issue-to-Resolution</span>
+                        <span class="pillar-badge green">Feedback-to-Improvement</span>
+                    </div>
+                </div>
+
+                <div class="dept-card" onclick="showSection('datascience')">
+                    <div class="dept-card-header">
+                        <span>🧠</span>
+                        <div>
+                            <h3>Data Science Playbooks</h3>
+                            <small>ML/AI algorithms for each function</small>
+                        </div>
+                    </div>
+                    <div class="dept-pillars">
+                        <span class="pillar-badge purple">Forecasting</span>
+                        <span class="pillar-badge purple">Classification</span>
+                        <span class="pillar-badge purple">Optimization</span>
+                        <span class="pillar-badge purple">Clustering</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== FINANCE SECTION ==================== -->
+        <div id="finance" class="section">
+            <div class="section-header">
+                <h2>💵 Finance & Accounting</h2>
+                <p>Four pillars govern financial operations: Purchase-to-Pay (money out), Order-to-Cash (money in), Record-to-Report (tracking), and Treasury (cash management)</p>
+            </div>
+
+            <div class="pillars-container">
+                <!-- Purchase to Pay -->
+                <div class="pillar pillar-p2p">
+                    <div class="pillar-header">
+                        <span>💸</span>
+                        <div>
+                            <h3>Purchase-to-Pay (P2P)</h3>
+                            <small>Managing money going OUT of the business</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Requisition</h4>
+                                    <p>Employee or system identifies need</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Form → Approval workflow</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Vendor Selection</h4>
+                                    <p>Compare quotes, select supplier</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Vendor scoring model</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Purchase Order</h4>
+                                    <p>Generate and send PO</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">QuickBooks</span>
+                                        <span class="automation-tag">🤖 Auto-generate from approval</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Goods Receipt</h4>
+                                    <p>Confirm delivery matches order</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Receipt triggers matching</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Invoice 3-Way Match</h4>
+                                    <p>Match invoice to PO and receipt</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">DEXT</span>
+                                        <span class="automation-tag">🤖 OCR capture</span>
+                                        <span class="ds-tag">📊 Anomaly detection</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <h4>Payment Processing</h4>
+                                    <p>Execute payment via ACH/check</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Bill.com</span>
+                                        <span class="automation-tag">🤖 Scheduled batch payments</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key P2P Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Days Payable Outstanding</span>
+                                <span class="metric-item">Invoice Processing Time</span>
+                                <span class="metric-item">Early Payment Discount %</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order to Cash -->
+                <div class="pillar pillar-o2c">
+                    <div class="pillar-header">
+                        <span>💰</span>
+                        <div>
+                            <h3>Order-to-Cash (O2C)</h3>
+                            <small>Managing money coming IN to the business</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Order Management</h4>
+                                    <p>Receive and process orders</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">CRM</span>
+                                        <span class="automation-tag">🤖 Order → Ops + Finance</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Credit Management</h4>
+                                    <p>Assess customer creditworthiness</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Credit scoring model</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Invoicing</h4>
+                                    <p>Generate and send invoice</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">QuickBooks</span>
+                                        <span class="automation-tag">🤖 Auto-invoice on completion</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Collections</h4>
+                                    <p>Follow up on overdue payments</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Reminder sequences</span>
+                                        <span class="ds-tag">📊 Payment prediction</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Cash Application</h4>
+                                    <p>Match payments to invoices</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto-match payments</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key O2C Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Days Sales Outstanding</span>
+                                <span class="metric-item">Collection Effectiveness</span>
+                                <span class="metric-item">Bad Debt Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Record to Report -->
+                <div class="pillar pillar-r2r">
+                    <div class="pillar-header">
+                        <span>📊</span>
+                        <div>
+                            <h3>Record-to-Report (R2R)</h3>
+                            <small>Tracking, closing, and reporting</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Journal Entries</h4>
+                                    <p>Record transactions in GL</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Bank feed auto-categorize</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Reconciliations</h4>
+                                    <p>Match GL to bank statements</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto bank rec</span>
+                                        <span class="ds-tag">📊 Anomaly detection</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Period Close</h4>
+                                    <p>Monthly/quarterly close procedures</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Close checklist</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Financial Reporting</h4>
+                                    <p>P&L, Balance Sheet, Cash Flow</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Scheduled reports</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Budgeting & Forecasting <span class="new-badge">NEW</span></h4>
+                                    <p>Plan future financials, variance analysis</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Spreadsheets</span>
+                                        <span class="ds-tag">📊 Time series forecasting</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <h4>Tax & Compliance</h4>
+                                    <p>Sales tax, payroll tax, 1099s</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Avalara</span>
+                                        <span class="automation-tag">🤖 Deadline reminders</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key R2R Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Days to Close</span>
+                                <span class="metric-item">Budget Variance</span>
+                                <span class="metric-item">Forecast Accuracy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Treasury Management - NEW -->
+                <div class="pillar pillar-treasury">
+                    <div class="pillar-header">
+                        <span>🏦</span>
+                        <div>
+                            <h3>Treasury Management <span class="new-badge">NEW</span></h3>
+                            <small>Cash, banking, and working capital</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Cash Position Monitoring</h4>
+                                    <p>Real-time visibility across all accounts</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Banking APIs</span>
+                                        <span class="automation-tag">🤖 Daily cash dashboard</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Cash Flow Forecasting</h4>
+                                    <p>Project future cash needs</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Time series (Prophet/ARIMA)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Bank Relationship Management</h4>
+                                    <p>Account structures, fees, services</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Bank Portals</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Credit Line Management</h4>
+                                    <p>LOC draws, covenants, terms</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Covenant monitoring alerts</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Working Capital Optimization</h4>
+                                    <p>Balance AR collection vs AP payment timing</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Cash conversion optimization</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <h4>Debt Management</h4>
+                                    <p>Loan payments, amortization schedules</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Payment reminders</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key Treasury Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Cash Runway (months)</span>
+                                <span class="metric-item">Cash Conversion Cycle</span>
+                                <span class="metric-item">Credit Utilization %</span>
+                                <span class="metric-item">Working Capital Ratio</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SALES SECTION ==================== -->
+        <div id="sales" class="section">
+            <div class="section-header">
+                <h2>💰 Sales</h2>
+                <p>Sales operates through four pillars: Lead-to-Opportunity, Opportunity-to-Quote, Quote-to-Cash, and Estimation & Job Costing</p>
+            </div>
+
+            <div class="pillars-container">
+                <!-- Lead to Opportunity -->
+                <div class="pillar pillar-l2o">
+                    <div class="pillar-header">
+                        <span>🎯</span>
+                        <div>
+                            <h3>Lead-to-Opportunity (L2O)</h3>
+                            <small>Qualifying and developing leads</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Lead Capture</h4>
+                                    <p>Inbound forms, calls, referrals</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Form → CRM auto-create</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Lead Scoring</h4>
+                                    <p>Rank by fit and engagement</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Logistic regression scoring</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Lead Assignment</h4>
+                                    <p>Route to appropriate rep</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Round-robin routing</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Initial Outreach</h4>
+                                    <p>First contact and response</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto welcome + task</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Discovery Call</h4>
+                                    <p>Qualify need, budget, timeline</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Calendly</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key L2O Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Lead Response Time</span>
+                                <span class="metric-item">Lead-to-Opp Rate</span>
+                                <span class="metric-item">Cost per Lead</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opportunity to Quote -->
+                <div class="pillar pillar-o2q">
+                    <div class="pillar-header">
+                        <span>📝</span>
+                        <div>
+                            <h3>Opportunity-to-Quote (O2Q)</h3>
+                            <small>Scoping and proposing solutions</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Needs Analysis</h4>
+                                    <p>Deep dive into requirements</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Discovery Notes</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Solution Design</h4>
+                                    <p>Configure offering to fit needs</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Internal Collab</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Pricing / Estimation</h4>
+                                    <p>Calculate costs and margins</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Calculator from inputs</span>
+                                        <span class="ds-tag">📊 Price optimization</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Proposal Generation</h4>
+                                    <p>Create professional document</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">PandaDoc</span>
+                                        <span class="automation-tag">🤖 Template + CRM merge</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Win Probability</h4>
+                                    <p>Forecast likelihood to close</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Classification model</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key O2Q Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Quote Turnaround</span>
+                                <span class="metric-item">Avg Deal Size</span>
+                                <span class="metric-item">Quote-to-Win Ratio</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quote to Cash -->
+                <div class="pillar pillar-q2c">
+                    <div class="pillar-header">
+                        <span>🤝</span>
+                        <div>
+                            <h3>Quote-to-Cash (Q2C)</h3>
+                            <small>Closing and collecting revenue</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Negotiation</h4>
+                                    <p>Handle objections, adjust terms</p>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Contract Signing</h4>
+                                    <p>E-signature execution</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">DocuSign</span>
+                                        <span class="automation-tag">🤖 Signed → trigger handoff</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Won Deal Processing</h4>
+                                    <p>Update CRM, notify team</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Slack + project creation</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Handoff to Operations</h4>
+                                    <p>Transfer to delivery team</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto-create onboarding</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Initial Invoice</h4>
+                                    <p>Generate first bill / collect deposit</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Won → invoice</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key Q2C Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Win Rate</span>
+                                <span class="metric-item">Sales Cycle Length</span>
+                                <span class="metric-item">Revenue per Rep</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estimation & Job Costing - NEW -->
+                <div class="pillar pillar-estimate">
+                    <div class="pillar-header">
+                        <span>🧮</span>
+                        <div>
+                            <h3>Estimation & Job Costing <span class="new-badge">NEW</span></h3>
+                            <small>Pricing project-based work accurately</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Scope Definition</h4>
+                                    <p>Define deliverables, boundaries, exclusions</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Scope Template</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Labor Estimation</h4>
+                                    <p>Hours by role × hourly rate</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Historical job analysis</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Materials & Direct Costs</h4>
+                                    <p>Parts, supplies, subcontractors</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Cost Database</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Overhead Allocation</h4>
+                                    <p>Apply burden rate to direct costs</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto-calculate burden</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Margin & Contingency</h4>
+                                    <p>Target margin + risk buffer</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Risk-adjusted pricing</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <h4>Price Setting</h4>
+                                    <p>Final price = Cost + Margin</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Competitive pricing model</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">7</div>
+                                <div class="step-content">
+                                    <h4>Actual vs. Estimate Tracking</h4>
+                                    <p>Compare post-job for learning</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Estimation accuracy model</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key Estimation Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Estimate Accuracy %</span>
+                                <span class="metric-item">Gross Margin by Job</span>
+                                <span class="metric-item">Cost Variance</span>
+                                <span class="metric-item">Utilization Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MARKETING SECTION ==================== -->
+        <div id="marketing" class="section">
+            <div class="section-header">
+                <h2>📣 Marketing</h2>
+                <p>Marketing follows the flywheel: Attract (awareness), Engage (consideration), Convert (decision), Delight (advocacy)</p>
+            </div>
+
+            <div class="pillars-container">
+                <div class="pillar pillar-attract">
+                    <div class="pillar-header">
+                        <span>🎯</span>
+                        <div>
+                            <h3>Attract</h3>
+                            <small>Building awareness and driving traffic</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Content Strategy</h4>
+                                    <p>Topics, keywords, calendar</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Keyword clustering</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Content Creation</h4>
+                                    <p>Blog, video, social</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">ChatGPT</span>
+                                        <span class="tool-tag">Canva</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>SEO</h4>
+                                    <p>On-page, technical, local</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Google Business</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Paid Advertising</h4>
+                                    <p>Google, Meta, local ads</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Bid optimization</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Social Media</h4>
+                                    <p>Organic posting</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Buffer</span>
+                                        <span class="automation-tag">🤖 Scheduled posts</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-engage">
+                    <div class="pillar-header">
+                        <span>💬</span>
+                        <div>
+                            <h3>Engage</h3>
+                            <small>Nurturing and building relationships</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Lead Capture</h4>
+                                    <p>Forms, pop-ups, gated content</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Form → email list</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Email Marketing</h4>
+                                    <p>Newsletters, drip campaigns</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Mailchimp</span>
+                                        <span class="automation-tag">🤖 Behavior triggers</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Lead Nurturing</h4>
+                                    <p>Educational sequences</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Sequence optimization</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Segmentation</h4>
+                                    <p>Group by behavior/attributes</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 K-means clustering</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Lead Handoff</h4>
+                                    <p>MQL to Sales</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Score → Sales alert</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-convert">
+                    <div class="pillar-header">
+                        <span>🎯</span>
+                        <div>
+                            <h3>Convert</h3>
+                            <small>Turning prospects into customers</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Landing Pages</h4>
+                                    <p>Conversion-focused pages</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 A/B testing</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Offers & Promotions</h4>
+                                    <p>Urgency, scarcity tactics</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Time-limited sequences</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Booking / Scheduling</h4>
+                                    <p>Self-service appointment</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Calendly</span>
+                                        <span class="automation-tag">🤖 Booking → CRM</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Attribution</h4>
+                                    <p>Track conversion sources</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Multi-touch attribution</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-delight">
+                    <div class="pillar-header">
+                        <span>⭐</span>
+                        <div>
+                            <h3>Delight</h3>
+                            <small>Creating advocates</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Onboarding</h4>
+                                    <p>Welcome sequences</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Welcome series</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Review Requests</h4>
+                                    <p>Ask for testimonials</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Post-purchase request</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Referral Programs</h4>
+                                    <p>Incentivize word-of-mouth</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Referral tracking</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Churn Prevention</h4>
+                                    <p>Identify at-risk customers</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Churn prediction</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== OPERATIONS SECTION ==================== -->
+        <div id="operations" class="section">
+            <div class="section-header">
+                <h2>⚙️ Operations</h2>
+                <p>Operations flows through: Plan-to-Schedule, Execute-to-Complete, Deliver-to-Satisfy, and Inventory Management</p>
+            </div>
+
+            <div class="pillars-container">
+                <div class="pillar pillar-plan">
+                    <div class="pillar-header">
+                        <span>📅</span>
+                        <div>
+                            <h3>Plan-to-Schedule</h3>
+                            <small>Resource planning and scheduling</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Demand Forecasting</h4>
+                                    <p>Predict upcoming workload</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Time series (Prophet)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Capacity Planning</h4>
+                                    <p>Match resources to demand</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Linear optimization</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Staff Scheduling</h4>
+                                    <p>Assign people to shifts</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Homebase</span>
+                                        <span class="automation-tag">🤖 Auto-schedule</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Job Scheduling</h4>
+                                    <p>Book appointments, assign jobs</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Jobber</span>
+                                        <span class="automation-tag">🤖 Self-scheduling</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-execute">
+                    <div class="pillar-header">
+                        <span>🔧</span>
+                        <div>
+                            <h3>Execute-to-Complete</h3>
+                            <small>Performing the work</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Job Start</h4>
+                                    <p>Check-in, begin work</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 GPS check-in alerts</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Work Execution</h4>
+                                    <p>Perform service/produce product</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Checklists</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Progress Updates</h4>
+                                    <p>Status to customer</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto status updates</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Quality Control</h4>
+                                    <p>Verify standards</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Quality prediction</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Job Completion</h4>
+                                    <p>Mark done, capture sign-off</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Complete → Invoice</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-deliver">
+                    <div class="pillar-header">
+                        <span>✅</span>
+                        <div>
+                            <h3>Deliver-to-Satisfy</h3>
+                            <small>Handoff and satisfaction</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Delivery</h4>
+                                    <p>Transfer completed work</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Completion notification</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Customer Walkthrough</h4>
+                                    <p>Review with customer</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Before/After Photos</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Satisfaction Check</h4>
+                                    <p>Immediate feedback</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto survey</span>
+                                        <span class="ds-tag">📊 Sentiment analysis</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Review Request</h4>
+                                    <p>Ask for Google/Yelp review</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Delayed review ask</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Management - NEW -->
+                <div class="pillar pillar-inventory">
+                    <div class="pillar-header">
+                        <span>📦</span>
+                        <div>
+                            <h3>Inventory Management <span class="new-badge">NEW</span></h3>
+                            <small>Stock control and optimization</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Stock Tracking</h4>
+                                    <p>Real-time inventory levels</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Square</span>
+                                        <span class="tool-tag">Sortly</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Demand Forecasting</h4>
+                                    <p>Predict future needs</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Time series forecasting</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Reorder Point Calculation</h4>
+                                    <p>When to reorder</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 EOQ / Safety stock model</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Auto-Reorder</h4>
+                                    <p>Trigger purchase when low</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Low stock → PO</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Receiving & Put-away</h4>
+                                    <p>Process incoming stock</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Receiving → update counts</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <h4>Cycle Counting</h4>
+                                    <p>Regular accuracy checks</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 ABC analysis prioritization</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="metrics-box">
+                            <h5>📊 Key Inventory Metrics</h5>
+                            <div class="metrics-list">
+                                <span class="metric-item">Inventory Turnover</span>
+                                <span class="metric-item">Stockout Rate</span>
+                                <span class="metric-item">Carrying Cost</span>
+                                <span class="metric-item">Accuracy %</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== HR SECTION ==================== -->
+        <div id="hr" class="section">
+            <div class="section-header">
+                <h2>👥 Human Resources</h2>
+                <p>HR operates through the employee lifecycle: Recruit-to-Hire, Develop-to-Perform, Retain-to-Retire</p>
+            </div>
+
+            <div class="pillars-container">
+                <div class="pillar pillar-acquire">
+                    <div class="pillar-header">
+                        <span>🔍</span>
+                        <div>
+                            <h3>Recruit-to-Hire</h3>
+                            <small>Finding and onboarding talent</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Job Posting</h4>
+                                    <p>Create and distribute listing</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Indeed</span>
+                                        <span class="automation-tag">🤖 Multi-board posting</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Applicant Screening</h4>
+                                    <p>Review and filter candidates</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Resume scoring</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Interviewing</h4>
+                                    <p>Schedule and conduct</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Calendly</span>
+                                        <span class="automation-tag">🤖 Self-scheduling</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Offer & Acceptance</h4>
+                                    <p>Extend and negotiate</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">DocuSign</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Onboarding</h4>
+                                    <p>Paperwork, training, setup</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Gusto</span>
+                                        <span class="automation-tag">🤖 Onboarding checklist</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-develop">
+                    <div class="pillar-header">
+                        <span>📈</span>
+                        <div>
+                            <h3>Develop-to-Perform</h3>
+                            <small>Training and performance</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Training Delivery</h4>
+                                    <p>Role-specific programs</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Trainual</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Goal Setting</h4>
+                                    <p>Define objectives</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">15Five</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Performance Tracking</h4>
+                                    <p>Monitor progress</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Check-in reminders</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Performance Reviews</h4>
+                                    <p>Formal evaluations</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Review cycle automation</span>
+                                        <span class="ds-tag">📊 Performance prediction</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-retain">
+                    <div class="pillar-header">
+                        <span>🤝</span>
+                        <div>
+                            <h3>Retain-to-Retire</h3>
+                            <small>Engagement and transitions</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Compensation & Benefits</h4>
+                                    <p>Pay, insurance, perks</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Gusto</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Time & Attendance</h4>
+                                    <p>Hours, PTO, leave</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Homebase</span>
+                                        <span class="automation-tag">🤖 Auto PTO tracking</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Employee Engagement</h4>
+                                    <p>Surveys, recognition</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Pulse surveys</span>
+                                        <span class="ds-tag">📊 Attrition prediction</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Offboarding</h4>
+                                    <p>Exit process</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Offboarding checklist</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== CUSTOMER SERVICE SECTION ==================== -->
+        <div id="customer" class="section">
+            <div class="section-header">
+                <h2>🎧 Customer Service</h2>
+                <p>Customer service operates through: Inquiry-to-Response, Issue-to-Resolution, Feedback-to-Improvement</p>
+            </div>
+
+            <div class="pillars-container">
+                <div class="pillar pillar-respond">
+                    <div class="pillar-header">
+                        <span>📥</span>
+                        <div>
+                            <h3>Inquiry-to-Response</h3>
+                            <small>Receiving and responding</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Inquiry Receipt</h4>
+                                    <p>Phone, email, chat, social</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Zendesk</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Ticket Classification</h4>
+                                    <p>Categorize and prioritize</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 NLP text classification</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Auto-Response</h4>
+                                    <p>Acknowledge and set expectations</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Instant acknowledgment</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Self-Service Deflection</h4>
+                                    <p>FAQ, chatbot</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Tidio</span>
+                                        <span class="ds-tag">📊 AI chatbot</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Routing</h4>
+                                    <p>Assign to right person</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Skill-based routing</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-resolve">
+                    <div class="pillar-header">
+                        <span>🔧</span>
+                        <div>
+                            <h3>Issue-to-Resolution</h3>
+                            <small>Solving problems</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Investigation</h4>
+                                    <p>Gather info, diagnose</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">CRM History</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Solution Identification</h4>
+                                    <p>Determine fix</p>
+                                    <div class="step-tools">
+                                        <span class="tool-tag">Knowledge Base</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Escalation (if needed)</h4>
+                                    <p>Route to specialist</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto-escalation rules</span>
+                                        <span class="ds-tag">📊 Escalation prediction</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Resolution</h4>
+                                    <p>Implement fix</p>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Close Ticket</h4>
+                                    <p>Confirm and close</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto-close after confirm</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pillar pillar-retain-cs">
+                    <div class="pillar-header">
+                        <span>📊</span>
+                        <div>
+                            <h3>Feedback-to-Improvement</h3>
+                            <small>Learning and iterating</small>
+                        </div>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="subprocess-flow">
+                            <div class="subprocess-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Satisfaction Survey</h4>
+                                    <p>Post-interaction feedback</p>
+                                    <div class="step-tools">
+                                        <span class="automation-tag">🤖 Auto CSAT after close</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Sentiment Analysis</h4>
+                                    <p>Analyze feedback tone</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 NLP sentiment</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Trend Identification</h4>
+                                    <p>Spot recurring issues</p>
+                                    <div class="step-tools">
+                                        <span class="ds-tag">📊 Topic modeling</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="subprocess-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Process Improvement</h4>
+                                    <p>Fix root causes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== DATA SCIENCE PLAYBOOKS ==================== -->
+        <div id="datascience" class="section">
+            <div class="section-header">
+                <h2>🧠 Data Science Playbooks</h2>
+                <p>Practical algorithms and ML models mapped to business processes. Each playbook includes the use case, algorithm, required data, and expected impact.</p>
+            </div>
+
+            <!-- Finance DS -->
+            <div class="ds-section">
+                <h3>💵 Finance Data Science Playbooks</h3>
+                <div class="ds-grid">
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Cash Flow Forecasting</h4>
+                            <div class="use-case">Treasury Management → Cash Forecasting</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Prophet / ARIMA / SARIMA</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Historical daily/weekly cash balances, AR aging, AP schedule, seasonal patterns</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python (Prophet)</span>
+                                    <span class="ds-tool">Excel</span>
+                                    <span class="ds-tool">Google Sheets</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Predict cash position 30-90 days out with 85%+ accuracy</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Invoice Payment Prediction</h4>
+                            <div class="use-case">O2C → Collections</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Random Forest / XGBoost Classification</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Invoice amount, customer history, industry, payment terms, days since invoice</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python (scikit-learn)</span>
+                                    <span class="ds-tool">QuickBooks data export</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Prioritize collections calls, reduce DSO by 5-10 days</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Expense Anomaly Detection</h4>
+                            <div class="use-case">P2P → Invoice Processing</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Isolation Forest / Z-Score</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Historical expenses by category, vendor, amount, timing</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python</span>
+                                    <span class="ds-tool">Excel (simple)</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Flag unusual expenses, catch errors/fraud early</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales DS -->
+            <div class="ds-section">
+                <h3>💰 Sales Data Science Playbooks</h3>
+                <div class="ds-grid">
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Lead Scoring Model</h4>
+                            <div class="use-case">L2O → Lead Scoring</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Logistic Regression / Gradient Boosting</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Lead source, company size, industry, engagement (emails opened, pages viewed), form fields</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">HubSpot (built-in)</span>
+                                    <span class="ds-tool">Python (custom)</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Focus reps on high-probability leads, increase conversion 20-40%</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Deal Win Probability</h4>
+                            <div class="use-case">O2Q → Win Probability</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">XGBoost / Random Forest</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Deal size, stage duration, competitor presence, decision maker engaged, historical win/loss</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">CRM data</span>
+                                    <span class="ds-tool">Python</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ More accurate pipeline forecasting, better resource allocation</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Price Optimization</h4>
+                            <div class="use-case">Estimation → Pricing</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Regression + Elasticity Analysis</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Historical quotes, win/loss, competitor pricing, job complexity, customer segment</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Excel (simple)</span>
+                                    <span class="ds-tool">Python (advanced)</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Find optimal price points, maximize margin without losing deals</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Sales Forecasting</h4>
+                            <div class="use-case">Sales → Revenue Planning</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Time Series + Pipeline Weighting</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Historical revenue, pipeline by stage, seasonality, lead flow</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">CRM reports</span>
+                                    <span class="ds-tool">Excel</span>
+                                    <span class="ds-tool">Prophet</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Reliable 30/60/90 day revenue forecasts for planning</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marketing DS -->
+            <div class="ds-section">
+                <h3>📣 Marketing Data Science Playbooks</h3>
+                <div class="ds-grid">
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Customer Segmentation</h4>
+                            <div class="use-case">Engage → Segmentation</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">K-Means Clustering / RFM Analysis</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Purchase history, recency, frequency, monetary value, demographics, behavior</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python</span>
+                                    <span class="ds-tool">Excel (RFM)</span>
+                                    <span class="ds-tool">Klaviyo (built-in)</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Personalized marketing, 2-3x email engagement</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Churn Prediction</h4>
+                            <div class="use-case">Delight → Churn Prevention</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Logistic Regression / Random Forest</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Usage patterns, support tickets, payment history, engagement decline</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python</span>
+                                    <span class="ds-tool">CRM data</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Identify at-risk customers 30 days early, reduce churn 15-25%</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Attribution Modeling</h4>
+                            <div class="use-case">Convert → Attribution</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Multi-Touch Attribution / Markov Chains</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Customer journey touchpoints, channel interactions, conversion events</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Google Analytics</span>
+                                    <span class="ds-tool">Python</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Allocate marketing budget to highest-ROI channels</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operations DS -->
+            <div class="ds-section">
+                <h3>⚙️ Operations Data Science Playbooks</h3>
+                <div class="ds-grid">
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Demand Forecasting</h4>
+                            <div class="use-case">Plan → Demand Forecasting</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Prophet / SARIMA / Exponential Smoothing</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Historical sales/bookings, seasonality, holidays, promotions, external factors (weather)</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python (Prophet)</span>
+                                    <span class="ds-tool">Excel</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Right-size staffing, reduce overtime/idle time</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Staff Schedule Optimization</h4>
+                            <div class="use-case">Plan → Staff Scheduling</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Linear Programming / Constraint Optimization</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Demand forecast, employee availability, skills, labor laws, preferences</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python (PuLP)</span>
+                                    <span class="ds-tool">Homebase</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Minimize labor cost while meeting service levels</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Inventory Optimization</h4>
+                            <div class="use-case">Inventory → Reorder Point</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">EOQ + Safety Stock / ABC-XYZ Analysis</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Historical demand, lead times, carrying cost, ordering cost, demand variability</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Excel</span>
+                                    <span class="ds-tool">Python</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Reduce stockouts 50%, lower carrying costs 20%</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Job Costing Analysis</h4>
+                            <div class="use-case">Estimation → Actual vs Estimate</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Regression Analysis / Variance Decomposition</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Estimated vs actual hours, materials, costs by job type, complexity factors</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Excel</span>
+                                    <span class="ds-tool">Looker Studio</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Improve estimate accuracy from 70% to 90%+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HR/Customer Service DS -->
+            <div class="ds-section">
+                <h3>👥 HR & 🎧 Customer Service Playbooks</h3>
+                <div class="ds-grid">
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Employee Attrition Prediction</h4>
+                            <div class="use-case">HR → Retain → Engagement</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">Random Forest / Logistic Regression</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Tenure, performance ratings, compensation, manager, commute, engagement scores</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python</span>
+                                    <span class="ds-tool">HRIS data</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Identify flight risks 60 days early, reduce turnover 15%</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Ticket Classification</h4>
+                            <div class="use-case">CS → Inquiry → Classification</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">NLP Text Classification (BERT / Naive Bayes)</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Ticket text, subject, historical categories, resolution types</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python (spaCy)</span>
+                                    <span class="ds-tool">Zendesk</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Auto-route 60%+ tickets, faster resolution</div>
+                        </div>
+                    </div>
+
+                    <div class="ds-card">
+                        <div class="ds-card-header">
+                            <h4>Sentiment Analysis</h4>
+                            <div class="use-case">CS → Feedback → Sentiment</div>
+                        </div>
+                        <div class="ds-card-body">
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Algorithm</div>
+                                <div class="ds-algorithm">VADER / TextBlob / Transformer Models</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Input Data</div>
+                                <div class="ds-detail-value">Customer feedback, reviews, support conversations, social mentions</div>
+                            </div>
+                            <div class="ds-detail">
+                                <div class="ds-detail-label">Tools</div>
+                                <div class="ds-tools">
+                                    <span class="ds-tool">Python (NLTK)</span>
+                                    <span class="ds-tool">ChatGPT API</span>
+                                </div>
+                            </div>
+                            <div class="ds-impact">⚡ Prioritize negative sentiment, track brand health</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Section Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Flow View Toggle
+        function setFlowView(view) {
+            document.querySelectorAll('.flow-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            // Could filter arrows by type here
+        }
+
+        // Simulation Runner
+        let currentSimulation = null;
+
+        function runSimulation(scenario) {
+            // Clear previous
+            if (currentSimulation) {
+                clearSimulation();
+            }
+
+            const descriptions = {
+                'lead-to-cash': `<strong>Lead → Sale → Cash Flow:</strong><br>
+                    1. 📣 Marketing captures a lead from website form<br>
+                    2. 💰 Sales qualifies and converts to opportunity<br>
+                    3. 💰 Sales sends proposal and closes deal<br>
+                    4. ⚙️ Operations receives handoff, delivers service<br>
+                    5. 📈 Finance (O2C) generates invoice<br>
+                    6. 🏦 Treasury receives payment, updates cash position`,
+                
+                'order-fulfillment': `<strong>Order → Delivery → Payment Flow:</strong><br>
+                    1. 👤 Customer places order<br>
+                    2. 💰 Sales processes order, updates CRM<br>
+                    3. ⚙️ Operations schedules and executes work<br>
+                    4. ✅ Operations marks complete, customer signs off<br>
+                    5. 📈 Finance auto-generates invoice<br>
+                    6. 🏦 Payment received, cash applied`,
+                
+                'expense-cycle': `<strong>Purchase → Pay → Record Flow:</strong><br>
+                    1. ⚙️ Operations identifies need for supplies<br>
+                    2. 📉 Finance (P2P) creates purchase requisition<br>
+                    3. 📉 PO sent to vendor, goods received<br>
+                    4. 📉 Invoice matched and approved<br>
+                    5. 🏦 Treasury executes payment<br>
+                    6. 📊 R2R records expense in GL`,
+                
+                'support-ticket': `<strong>Ticket → Resolution → Feedback Flow:</strong><br>
+                    1. 👤 Customer submits support request<br>
+                    2. 🎧 Service auto-classifies and routes ticket<br>
+                    3. 🎧 Agent investigates and resolves<br>
+                    4. ⚙️ Operations dispatched if field service needed<br>
+                    5. 🎧 Ticket closed, CSAT survey sent<br>
+                    6. 📣 Positive feedback → Marketing testimonial`,
+                
+                'new-hire': `<strong>Hire → Onboard → Payroll Flow:</strong><br>
+                    1. 👥 HR extends offer, candidate accepts<br>
+                    2. 👥 Onboarding workflow triggered<br>
+                    3. 💻 IT provisions accounts and equipment<br>
+                    4. ⚙️ Operations adds to scheduling system<br>
+                    5. 👥 HR completes I-9, W-4 paperwork<br>
+                    6. 📉 Finance (P2P) processes first payroll`
+            };
+
+            const simDesc = document.getElementById('simDescription');
+            simDesc.innerHTML = descriptions[scenario];
+            simDesc.classList.add('show');
+
+            // Highlight relevant nodes
+            document.querySelectorAll('.sim-btn').forEach(btn => btn.classList.remove('running'));
+            event.target.classList.add('running');
+
+            currentSimulation = scenario;
+        }
+
+        function clearSimulation() {
+            document.querySelectorAll('.flow-node').forEach(node => {
+                node.classList.remove('highlighted');
+            });
+            document.getElementById('simDescription').classList.remove('show');
+            document.querySelectorAll('.sim-btn').forEach(btn => btn.classList.remove('running'));
+            currentSimulation = null;
+        }
+
+        // Draw initial flow arrows (simplified - could be enhanced with actual SVG paths)
+        function drawFlowArrows() {
+            // This would draw SVG arrows between nodes
+            // For simplicity, leaving as placeholder - arrows implied by layout
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            drawFlowArrows();
+        });
+    </script>
+</body>
+</html>
